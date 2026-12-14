@@ -1,8 +1,8 @@
 # BG27 Sixes
 
 A minimalist cricket batting game: six balls, one wicket, as many runs as you can. Plain HTML, CSS and
-JavaScript (ES modules), no build step, no libraries, no network calls. Host the folder as it is on GitHub
-Pages or Cloudflare Pages.
+JavaScript (ES modules), no build step, no libraries. Host the folder as it is on GitHub Pages or Cloudflare
+Pages. The only network call is the optional Daily leaderboard (`worker/`); the game works offline without it.
 
 - Play locally: `python3 -m http.server` in this folder, then open http://localhost:8000.
 - Balance tests: `node tests/sim.mjs [games]` (Node 18+). Runs thousands of games headlessly and fails
@@ -32,7 +32,11 @@ The engine never touches the DOM; the UI never decides a cricket outcome.
 | `src/ui/render.js` | Canvas renderer with a camera that zooms to the pitch for the delivery |
 | `src/ui/audio.js` | Synthesised sounds (Web Audio) and vibration |
 | `src/ui/store.js` | Settings and statistics in localStorage (fails safely) |
-| `src/ui/main.js` | Input, timing capture, animation, screens |
+| `src/engine/explain.js` | Why a ball went the way it did: timing, shot and line scores plus one sentence |
+| `src/ui/main.js` | Input, timing capture, animation, screens, nets coaching, calibration, daily share |
+| `src/ui/board.js` | Daily leaderboard client (fails quietly offline) |
+| `worker/index.js` | Cloudflare Worker: replays each submitted daily from its seed and inputs, stores verified scores in KV |
+| `sw.js`, `manifest.webmanifest`, `version.json` | Install and offline (network first); bump `version.json`'s build on each release so open pages reload between innings |
 | `tests/sim.mjs`, `tests/strats.mjs` | Headless balance tests and simulated players |
 
 ### Determinism
@@ -70,9 +74,31 @@ Balance rules checked on every run: timing, shot choice against length, wicket r
 placement, gaps, sweep against spin, pull against short pace, boundary size, perfect timing not guaranteeing
 a six, skill ordering, reproducibility and player-independent deliveries.
 
+## Modes
+- **Six Ball Challenge:** six legal balls, one wicket.
+- **Super Over:** chase a target (9–17) with two wickets against a death bowler, fast bowler, variation or swing.
+- **Six Sixes:** anything but a six ends it.
+- **Daily:** one seed per date (`dailyInfo()`), Medium, no adaptation, the same balls for everyone. The first attempt
+  of the day is ranked; replays don't count. Share card (copy or share sheet) and a leaderboard.
+- **Nets:** six coached balls (full, short, good, yorker, full, bouncer) on Easy. The first game a new player
+  starts is the nets; nothing is recorded.
+
+## Reading the ball
+- A side-on strip above the meter shows the ball's height from release to the bat, with the bounce point.
+- The top-down view leaves a trail of the delivery; sideways movement is drawn 1.6× so swing and turn read on a phone.
+- After each ball the why line gives Time, Shot and Line scores (0–100) and one sentence (`explain()`).
+- Tells on Easy and Medium: the slower ball has a longer run-up (1.06 s vs 0.9 s), the arm ball and flatter one a
+  shorter one, and the googly and slower ball flash at release. Hard has none.
+- Meter zones read without colour: very early and very late are hatched, perfect has white edges.
+
+## Daily leaderboard
+`worker/` deploys with `npx wrangler deploy` (KV namespace `BOARD`). A score is the Worker's own replay of the
+submitted inputs (`replay()` from the engine), never the number the client sends, so edited scores don't work. It
+can't stop a bot that plays well, and one entry per device id is easy to dodge: it's a friendly board, not a
+competition with prizes. If a browser's maths ever differed from the Worker's, the board shows the Worker's score.
+
 ## Status
-Phase 1 is complete: Six Ball Challenge, bowling engine with six bowler types and sequencing, timing meter,
-three shot types, direction, top-down field, scoring and wickets, mobile UI, settings, basic records. The
-engine already reads venue and difficulty from config (all eight venues are defined; difficulty is in
-Settings). Next: venue picker and field intelligence (Phase 2), then the other modes, Daily and
-achievements (Phase 3).
+Done: Phase 1, plus Super Over, Six Sixes, Daily with leaderboard, nets tutorial, why line, side-on strip, delivery
+trail, tells, calibration (Settings → Calibrate timing), hit-stop, camera on sixes, flying stumps, last-ball moment,
+wagon wheel, colour-blind meter, install and offline. Next: venue picker, Three Wickets, Five Over, Around the World,
+achievements, and a real-device timing check on iPhone and Android.

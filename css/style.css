@@ -85,7 +85,10 @@ small{font-size:12px;color:var(--mute);font-weight:500}
 .meter{position:relative;height:30px;margin:4px 12px 0}
 .track{position:absolute;inset:8px 0;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
 .track i{position:absolute;top:0;bottom:0}
-.track .bad{background:rgba(224,87,79,.75)} .track .warn{background:rgba(226,165,60,.8)} .track .good{background:var(--good)}
+/* zones read by pattern as well as colour: very early/late hatched, early/late solid, perfect solid with white edges */
+.track .bad{background:repeating-linear-gradient(135deg,rgba(224,87,79,.85) 0 3px,rgba(224,87,79,.3) 3px 6px)}
+.track .warn{background:rgba(226,165,60,.8)}
+.track .good{background:var(--good);box-shadow:inset 2px 0 0 #fff,inset -2px 0 0 #fff}
 .mk{position:absolute;top:2px;bottom:2px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--bg);left:0;opacity:0;will-change:transform}
 .tap{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink);opacity:0}
 .tap::after{content:"";position:absolute;left:-5px;top:-2px;border:6px solid transparent;border-top-color:var(--ink)}
@@ -129,5 +132,38 @@ input[type=range]{width:100%;accent-color:var(--good);height:32px}
 .mrow b{display:block} .mrow span{font-size:13px;color:var(--mute)}
 .mrow .btn{min-height:40px}
 
-@media (max-height:700px){.score{font-size:32px}.board{padding:8px 12px}.hit{min-height:52px}.seg button{min-height:42px}.seg button small{display:none}}
+/* side-on strip: ball height from release to the bat */
+.side{display:block;height:30px;width:calc(100% - 24px);margin:4px 12px 0}
+.why{min-height:34px;margin:2px 16px 0;font-size:13px;line-height:1.3;color:var(--mute);display:flex;gap:8px;align-items:flex-start}
+.why b{color:var(--ink);font-weight:600}
+.why .sc{flex:none;display:flex;gap:4px}
+.why .sc span{font:700 11px Inter,sans-serif;padding:2px 6px;border-radius:8px;background:var(--panel2);color:var(--ink)}
+.why .sc span.lo{color:var(--bad)} .why .sc span.hi{color:var(--good)}
+.why.good b{color:var(--good)} .why.bad b{color:var(--bad)} .why.warn b{color:var(--warn)}
+.why.old{opacity:.55}
+.coach{position:absolute;left:10px;right:10px;bottom:10px;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);
+  border-left:3px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.35}
+.coach b{color:var(--accent)}
+.badge.tense{left:auto;right:10px;top:44px;background:var(--ink);color:var(--bg);animation:throb 1.2s ease-in-out infinite}
+@keyframes throb{50%{opacity:.6}}
+.rsub{margin:0;color:var(--mute);font-size:14px}
+.wheel svg{display:block;width:100%;max-width:200px;margin:0 auto}
+.wheel .lg{display:flex;justify-content:center;gap:12px;font-size:12px;color:var(--mute);margin-top:4px}
+.wheel .lg i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.daily{display:grid;gap:8px}
+.daily[hidden],.rsub[hidden]{display:none}
+.share{margin:0;padding:10px 12px;background:var(--bg);border-radius:10px;font:600 13px/1.5 Inter,sans-serif;white-space:pre-wrap}
+.lb{display:grid;gap:4px;font-size:13px}
+.lb .lr{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:4px 8px;border-radius:8px}
+.lb .lr.me{background:var(--panel2);font-weight:700}
+.lb .lr span:first-child{color:var(--mute)}
+.lb form{display:grid;grid-template-columns:1fr auto;gap:6px}
+.lb input{min-height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);padding:0 10px;font:500 14px Inter,sans-serif}
+.beat{width:110px;height:110px;border-radius:50%;border:2px solid var(--line2);background:var(--panel2);margin:8px auto;display:block;cursor:pointer;transition:background .06s}
+.beat.on{background:var(--accent);border-color:var(--accent)}
+.calres{margin:0;text-align:center;font-weight:600;min-height:20px}
+.stage.shake{animation:shk .18s linear}
+@keyframes shk{25%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,1px)}}
+
+@media (max-height:700px){.why{min-height:30px;font-size:12px}.side{height:24px}.score{font-size:32px}.board{padding:8px 12px}.hit{min-height:52px}.seg button{min-height:42px}.seg button small{display:none}}
 @media (prefers-reduced-motion:reduce){.flash.show{animation-duration:.01s;opacity:1}.btn{transition:none}}

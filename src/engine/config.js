@@ -17,11 +17,11 @@ export const VENUES = {
 // window: timing-window multiplier · speed: bowling-speed multiplier · acc: accuracy bonus
 // deception: multiplier on deceptive deliveries · variety: <1 sticks to stock balls, >1 mixes more
 // adapt: bowler reacts to your habits · cue: show where the ball will pitch · hideMarker: meter marker
-// fades in the final approach
+// fades in the final approach · tells: bowlers give away variations (a slower run-up, a wrist flick)
 export const DIFF = {
-  easy:   { name: 'Easy',   window: 1.40, speed: .90, acc: .06,  deception: .5, variety: .6, adapt: false, cue: true,  hideMarker: false },
-  medium: { name: 'Medium', window: 1.00, speed: 1.0, acc: 0,    deception: 1,  variety: 1,  adapt: true,  cue: true,  hideMarker: false },
-  hard:   { name: 'Hard',   window: .75,  speed: 1.05, acc: -.03, deception: 1.3, variety: 1.25, adapt: true, cue: false, hideMarker: true },
+  easy:   { name: 'Easy',   window: 1.40, speed: .90, acc: .06,  deception: .5, variety: .6, adapt: false, cue: true,  hideMarker: false, tells: true },
+  medium: { name: 'Medium', window: 1.00, speed: 1.0, acc: 0,    deception: 1,  variety: 1,  adapt: true,  cue: true,  hideMarker: false, tells: true },
+  hard:   { name: 'Hard',   window: .75,  speed: 1.05, acc: -.03, deception: 1.3, variety: 1.25, adapt: true, cue: false, hideMarker: true, tells: false },
 };
 
 // Deliveries. len: where it pitches, metres in front of the striker's stumps · line: metres from middle
@@ -99,5 +99,17 @@ export const FORMATIONS = {
 export const FIELDER = { run: 6.8, react: 0.3, reactDeep: 0.42, reach: 1.6, catchReach: 1.9, catch: 0.86, ground: 0.93 };
 
 export const MODES = {
-  sixball: { id: 'sixball', name: 'Six Ball Challenge', balls: 6, wickets: 1 },
+  sixball:   { id: 'sixball',   name: 'Six Ball Challenge', balls: 6, wickets: 1 },
+  superover: { id: 'superover', name: 'Super Over', balls: 6, wickets: 2, target: [9, 17], bowlers: ['death', 'fast', 'variation', 'swing'] },
+  sixes:     { id: 'sixes',     name: 'Six Sixes', balls: 6, wickets: 1, sixesOnly: true },
+  nets:      { id: 'nets',      name: 'Nets', balls: 6, wickets: 99, practice: true, bowler: 'variation', difficulty: 'easy',
+    script: ['full', 'short', 'good', 'yorker', 'full', 'bouncer'] },
 };
+
+// One shared challenge a day: same seed, venue, bowler and deliveries for everyone; no adaptation.
+export const DAILY_EPOCH = '2026-12-14';
+export function dailyInfo(date) {
+  const n = Math.round((Date.parse(date + 'T00:00:00Z') - Date.parse(DAILY_EPOCH + 'T00:00:00Z')) / 864e5) + 1;
+  const venues = Object.keys(VENUES);
+  return { date, n, venue: venues[((n % venues.length) + venues.length) % venues.length] };
+}

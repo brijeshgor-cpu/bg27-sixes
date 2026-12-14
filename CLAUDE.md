@@ -1,7 +1,7 @@
 # BG27 Sixes: working notes for Claude
 
 A minimalist cricket batting game in plain HTML, CSS and ES modules, served as static files (GitHub Pages). No build
-step, no libraries, no network calls. See README.md for the architecture, the outcome model and calibration numbers.
+step, no libraries. The only network call is the Daily leaderboard Worker (`worker/`). See README.md for the architecture, the outcome model and calibration numbers.
 
 ## Rules
 - The engine (`src/engine/`) never touches the DOM; the UI (`src/ui/`) never decides a cricket outcome.
@@ -12,6 +12,9 @@ step, no libraries, no network calls. See README.md for the architecture, the ou
 - After any engine change run `node tests/sim.mjs` and keep every balance rule passing. Update the calibration table in
   README.md when the numbers move. Don't loosen a rule to make it pass; fix the engine or explain why the rule was wrong.
 - Check the UI on an iPhone-sized and a desktop viewport, in Dark and Light.
+- Any engine change that alters an outcome changes old daily replays: redeploy the Worker (`cd worker && npx wrangler
+  deploy`, account workers.dev `fc27-fpl`) in the same release, and bump `version.json` so open pages reload.
+- The Daily share text uses coloured squares; that's the one place emoji are allowed (it's pasted into chats).
 
 ## Look (BG27 house style, shared with The Edge and Club XI)
 - Inter, headings 800 with tight letter-spacing; wordmark "BG27 <b>Sixes</b>" with the name in the accent.
@@ -23,5 +26,5 @@ step, no libraries, no network calls. See README.md for the architecture, the ou
 
 ## Phases
 1. Done: Six Ball Challenge, bowling engine, timing, three shot types, direction, field, scoring, mobile UI.
-2. Next: venue picker (venues are already in config), smarter field placement, more bowling variety.
-3. Other modes, Daily (engine-ready: seed + adaptive off), records and achievements.
+2. Done: Super Over, Six Sixes, Daily + leaderboard, nets, why line, readability, tells, calibration, game feel, PWA.
+3. Next: venue picker, Three Wickets, Five Over, Around the World, achievements.

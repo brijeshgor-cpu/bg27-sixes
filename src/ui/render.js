@@ -29,6 +29,14 @@ export class Renderer {
     this.from = { ...this.cam }; this.to = this.camFor(kind, v); this.t0 = now; this.dur = dur;
     if (!dur) { this.cam = this.to; this.to = null; }
   }
+  // Drift the camera towards a point (a six in flight), framerate-independent.
+  follow(pt, now, zoom = 1.18) {
+    const dt = Math.min(50, now - (this.lastF || now)); this.lastF = now;
+    if (!pt) { this.lastF = 0; return; }
+    const base = this.camFor('field', this.venue), k = 1 - Math.exp(-dt / 160);
+    const tx = pt.x * 0.45, ty = pt.y * 0.45, ts = base.s * zoom;
+    this.cam = { cx: this.cam.cx + (tx - this.cam.cx) * k, cy: this.cam.cy + (ty - this.cam.cy) * k, s: this.cam.s + (ts - this.cam.s) * k };
+  }
   tick(now) {
     if (!this.to) return;
     const k = Math.min(1, (now - this.t0) / this.dur), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
@@ -57,7 +65,11 @@ export class Renderer {
     this.rect(-1.5, -11.2, 3, 22.4, C.pitch, 0.6);
     c.strokeStyle = C.crease; c.lineWidth = Math.max(1, 0.06 * s);
     for (const y of [-CREASE, CREASE]) this.line(-1.6, y, 1.6, y);
-    for (const y of [-10, 10]) { this.line(-1.3, y, 1.3, y); this.rect(-0.12, y - 0.1, 0.24, 0.2, st.stumpsHit && y === 10 ? C.bad : '#f4efe1', 1); }
+    for (const y of [-10, 10]) {
+      this.line(-1.3, y, 1.3, y);
+      if (y === 10 && st.stumpsT != null) this.flyingStumps(st.stumpsT);
+      else this.rect(-0.12, y - 0.1, 0.24, 0.2, '#f4efe1', 1);
+    }
 
     if (st.cue) { // where it will pitch
       const [px, py] = this.w2s(st.cue.x, st.cue.y);
@@ -82,6 +94,15 @@ export class Renderer {
     const bat = dirVec(st.swing ?? 0), bl = Math.max(9, 0.9 * s);
     c.beginPath(); c.moveTo(tx, ty); c.lineTo(tx + bat.x * bl, ty + bat.y * bl); c.strokeStyle = '#e8d9b0'; c.lineWidth = 3; c.lineCap = 'round'; c.stroke();
 
+    if (st.dtrail && st.dtrail.length > 1) { // the delivery's path, so swing and turn are visible
+      c.beginPath(); st.dtrail.forEach((p, i) => { const [px, py] = this.w2s(p.x, p.y); i ? c.lineTo(px, py) : c.moveTo(px, py); });
+      c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = Math.max(1.5, 0.12 * s); c.stroke();
+    }
+    if (st.tell) { // a flick of the wrist at release
+      const [px, py] = this.w2s(-0.2, -9.4);
+      c.beginPath(); c.arc(px, py, Math.max(6, 0.9 * s) * (1 + st.tell.k), 0, Math.PI * 2);
+      c.strokeStyle = `rgba(255,255,255,${0.8 * (1 - st.tell.k)})`; c.lineWidth = 2; c.stroke();
+    }
     // trail and ball
     if (st.trail && st.trail.length > 1) {
       c.beginPath(); st.trail.forEach((p, i) => { const [px, py] = this.w2s(p.x, p.y - p.h * 0.9); i ? c.lineTo(px, py) : c.moveTo(px, py); });
@@ -106,6 +127,34 @@ export class Renderer {
     c.beginPath(); c.arc(ex, ey, 4, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill();
   }
 
+  // Bowled: three stumps cartwheel back, then settle.
+  flyingStumps(ms) {
+    const c = this.ctx, k = Math.min(1, ms / 500), s = this.cam.s;
+    [-1, 0, 1].forEach((i) => {
+      const x = i * 0.11 + i * 0.7 * k, y = 10 + (0.6 + Math.abs(i) * 0.3) * k * 2.2, [px, py] = this.w2s(x, y);
+      c.save(); c.translate(px, py); c.rotate(i * 0.9 * k + 0.25 * k);
+      c.fillStyle = C.bad; const w = Math.max(2, 0.07 * s), h = Math.max(8, 0.72 * s); c.fillRect(-w / 2, -h / 2, w, h); c.restore();
+    });
+  }
   rect(x, y, w, h, col, a = 1) { const [px, py] = this.w2s(x, y); this.ctx.globalAlpha = a; this.ctx.fillStyle = col; this.ctx.fillRect(px, py, w * this.cam.s, h * this.cam.s); this.ctx.globalAlpha = 1; }
   line(x1, y1, x2, y2) { const [a, b] = this.w2s(x1, y1), [d, e] = this.w2s(x2, y2); this.ctx.beginPath(); this.ctx.moveTo(a, b); this.ctx.lineTo(d, e); this.ctx.stroke(); }
+}
+
+// Side-on view of the pitch: the ball's height from release to the batter, with the bounce.
+export function drawSide(cv, st, colors) {
+  const c = cv.getContext('2d'), d = Math.min(window.devicePixelRatio || 1, 3), r = cv.getBoundingClientRect();
+  if (cv.width !== Math.round(r.width * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }
+  c.setTransform(d, 0, 0, d, 0, 0);
+  const W = r.width, H = r.height, pad = 10, X = (y) => pad + ((y + 10.5) / 22) * (W - 2 * pad), Y = (h) => H - 6 - (Math.min(h, 2.6) / 2.6) * (H - 12);
+  c.clearRect(0, 0, W, H);
+  c.strokeStyle = colors.line; c.lineWidth = 1; c.beginPath(); c.moveTo(pad, Y(0)); c.lineTo(W - pad, Y(0)); c.stroke();
+  c.fillStyle = colors.mute;
+  for (const y of [-10, 10]) c.fillRect(X(y) - 1.5, Y(0.71), 3, Y(0) - Y(0.71));
+  if (st && st.bounce != null) { c.beginPath(); c.arc(X(st.bounce), Y(0), 3, 0, Math.PI * 2); c.fillStyle = colors.warn; c.fill(); }
+  if (st && st.pts && st.pts.length) {
+    c.beginPath(); st.pts.forEach((p, i) => (i ? c.lineTo(X(p.y), Y(p.h)) : c.moveTo(X(p.y), Y(p.h))));
+    c.strokeStyle = colors.trail; c.lineWidth = 1.5; c.stroke();
+    const b = st.pts[st.pts.length - 1];
+    c.beginPath(); c.arc(X(b.y), Y(b.h), 4, 0, Math.PI * 2); c.fillStyle = colors.ink; c.fill();
+  }
 }

@@ -1,6 +1,7 @@
 // Headless balance tests: thousands of games with no rendering.
 // node tests/sim.mjs [games]      prints distributions and fails on any broken balance rule.
-import { Game } from '../src/engine/game.js';
+import { Game, replay as replayGame } from '../src/engine/game.js';
+import { explain } from '../src/engine/explain.js';
 import { resolve } from '../src/engine/outcome.js';
 import { rng, hashSeed } from '../src/engine/rng.js';
 import { BOWLERS, DIFF, VENUES, FORMATIONS } from '../src/engine/config.js';
@@ -97,6 +98,32 @@ const seq = (strat) => { const g = new Game({ seed: 20261214, adaptive: false })
   for (let k = 0; k < 6 && !g.over; k++) { out.push(g.del.type + g.del.kmh.toFixed(1)); g.play(['lofted', 'controlled'][strat % 2], 0, 0); } return out; };
 const a = seq(1), b = seq(2), m = Math.min(a.length, b.length);
 check(a.slice(0, m).join() === b.slice(0, m).join(), 'non-adaptive deliveries do not depend on the player');
+// Modes
+function modeRun(strat, mode, n) {
+  const S = STRATS[strat]; let won = 0, best = 0, expl = 0;
+  for (let i = 0; i < n; i++) {
+    const g = new Game({ mode, seed: hashSeed(mode, strat, i) }), r = rng(hashSeed('m', strat, i));
+    while (!g.over) { const p = S.pick(g, r); const o = g.play(p.intent, p.angle, r() < S.miss ? null : r.normal() * S.sd); if (explain(o).text) expl++; }
+    if (g.result === 'won') won++; best = Math.max(best, g.best6);
+  }
+  return { won: won / n, best, expl };
+}
+console.log('\nModes');
+const so = {}, ss = {};
+for (const s of ['beginner', 'competent', 'expert']) {
+  so[s] = modeRun(s, 'superover', 1500); ss[s] = modeRun(s, 'sixes', 3000);
+  console.log(`  ${s.padEnd(10)} Super Over won ${fmt(so[s].won * 100, 0)}%   Six Sixes completed ${fmt(ss[s].won * 100, 2)}% (best streak ${ss[s].best})`);
+}
+check(so.expert.won > so.competent.won && so.competent.won > so.beginner.won, 'Super Over: skill wins more chases');
+check(so.competent.won > 0.15 && so.competent.won < 0.6 && so.expert.won < 0.9, `Super Over targets are fair: competent ${fmt(so.competent.won * 100, 0)}%, expert ${fmt(so.expert.won * 100, 0)}%`);
+check(ss.expert.won < 0.02, `Six Sixes is rare: expert ${fmt(ss.expert.won * 100, 2)}%`);
+// Daily: same date = same game for everyone; a replay of the inputs reproduces the score.
+const dg = (k) => { const g = new Game({ daily: '2026-12-20' }); const r = rng(k); while (!g.over) { const p = STRATS.expert.pick(g, r); g.play(k % 2 ? p.intent : 'controlled', p.angle, r.normal() * 30); } return g; };
+const d1 = dg(1), d2 = dg(2);
+check(d1.bowlerId === d2.bowlerId && d1.venueId === d2.venueId && d1.log[0].del.type === d2.log[0].del.type, `Daily: same bowler, venue and first ball for everyone (${d1.bowler.role}, ${d1.venue.name})`);
+const rp = replayGame({ daily: '2026-12-20' }, d1.inputs);
+const lab = (g) => g.log.map((x) => x.label).join();
+check(lab(rp) === lab(d1) && rp.runs === d1.runs, `Daily: replaying the inputs reproduces every ball (${d1.runs}/${d1.wkts} in ${d1.log.length} balls)`);
 // Bowler type matters: best simple approach per bowler differs.
 console.log('\nBy bowler (expert strategy)');
 for (const id of Object.keys(BOWLERS)) { const x = runGames('expert', 800, { bowler: id }); console.log(`  ${BOWLERS[id].role.padEnd(24)} avg ${fmt(x.avg)}  six/ball ${fmt(x.sixPerBall, 2)}  out ${fmt(x.wkRate * 100, 0)}%`); }

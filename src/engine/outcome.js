@@ -29,9 +29,9 @@ export function resolve(c) {
   }
 
   const W = windowMs(del, intent, diff), t = err / W, tq = timingQ(t);
-  o.zone = zoneOf(t); o.t = t; o.W = W;
+  o.zone = zoneOf(t); o.t = t; o.W = W; o.tq = tq;
   const sh = shotFor(intent, del, angle);
-  o.stroke = sh.name; o.suit = sh.suit;
+  o.stroke = sh.name; o.suit = sh.suit; o.fit = sh.fit; o.eff = sh.eff;
   // The sweep smothers the turn: that's why it's the shot for spin.
   const move = clamp(Math.abs(del.dev) * 1.6 + Math.abs(del.swing) * 0.6, 0, 1) * (del.spinner ? (sh.sweep ? 0.35 : 0.85) : 1);
   // Movement and deception mostly punish imperfect timing; a well-timed stroke usually finds the ball.

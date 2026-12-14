@@ -1,0 +1,8 @@
+name = "bg27-sixes-board"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "BOARD"
+id = "bc71402d339c4f6491745108e88994a0"

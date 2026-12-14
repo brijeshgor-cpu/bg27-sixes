@@ -8,6 +8,9 @@
 <meta name="theme-color" content="#0A0C0E">
 <script>/* theme before first paint: dark by default, Auto follows the device */(function(){try{var m=JSON.parse(localStorage.getItem("bg27sixes.settings")||"{}").theme||"dark";var l=m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.dataset.theme=l?"light":"dark";document.querySelector('meta[name="theme-color"]').content=l?"#F4F5F7":"#0A0C0E";}catch(e){}})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -28,7 +31,7 @@
     <nav class="menu-list">
       <button class="btn primary big" id="mQuick">Quick play</button>
       <button class="btn" id="mModes">Game modes</button>
-      <button class="btn" id="mDaily" disabled>Daily challenge <small>Soon</small></button>
+      <button class="btn" id="mDaily">Daily challenge <small id="mDailySub"></small></button>
       <div class="row2">
         <button class="btn" id="mRecords">Records</button>
         <button class="btn" id="mHow">How to play</button>
@@ -49,7 +52,7 @@
     <div class="board">
       <div class="score"><span id="sRuns">0</span><i>/</i><span id="sWk">0</span></div>
       <div class="meta">
-        <div><b id="sBalls">6</b> balls left</div>
+        <div id="sLeft"><b id="sBalls">6</b> balls left</div>
         <div class="dim">Best <b id="sPb">0</b> · <span id="sDiff">Medium</span></div>
       </div>
       <div class="chips" id="chips"></div>
@@ -59,6 +62,8 @@
       <canvas id="cv" aria-label="Cricket field. Tap to choose where to hit."></canvas>
       <div class="flash" id="flash" aria-live="assertive"></div>
       <div class="badge" id="freeHit" hidden>Free hit</div>
+      <div class="badge tense" id="tense" hidden></div>
+      <div class="coach" id="coach" hidden></div>
       <div class="aimlbl" id="aimLbl"></div>
     </div>
 
@@ -67,11 +72,13 @@
       <div class="r"><span id="iDel">—</span><span id="iSub" class="dim"></span></div>
     </div>
 
+    <canvas class="side" id="side" aria-hidden="true"></canvas>
     <div class="meter" id="meter" aria-hidden="true">
       <div class="track" id="mTrack"></div>
       <div class="mk" id="mMark"></div>
       <div class="tap" id="mTap"></div>
     </div>
+    <div class="why" id="why" aria-live="polite"></div>
 
     <div class="controls">
       <div class="seg" role="radiogroup" aria-label="Shot type">
@@ -89,7 +96,14 @@
       <div class="rscore" id="rScore">0</div>
       <p class="newpb" id="rPb" hidden>New personal best</p>
       <div class="chips big" id="rChips"></div>
+      <p class="rsub" id="rSub"></p>
       <div class="rstats" id="rStats"></div>
+      <div class="wheel" id="rWheel"></div>
+      <div class="daily" id="rDaily" hidden>
+        <pre class="share" id="rShareText"></pre>
+        <button class="btn" id="rShare">Copy result</button>
+        <div class="lb" id="rBoard"></div>
+      </div>
       <div class="row2">
         <button class="btn primary" id="rAgain">Play again</button>
         <button class="btn" id="rMenu">Menu</button>
@@ -135,7 +149,8 @@
       <div class="set">
         <label for="setOffset">Timing offset <b id="offVal">0 ms</b></label>
         <input type="range" id="setOffset" min="-100" max="100" step="5">
-        <p class="hint">If your shots feel late on this device, move it left.</p>
+        <p class="hint">If your shots feel late on this device, move it left. Or let the game measure it:</p>
+        <button class="btn" id="bCal">Calibrate timing</button>
       </div>
       <button class="btn primary" data-close>Done</button>
     </div>
@@ -160,8 +175,24 @@
         <li><b>Bowl, then time it.</b> Press Bowl (or Space). Hit (Space, the button, or tap the field) as the ball reaches you: green is perfect.</li>
         <li><b>Match the ball.</b> Loft full balls, pull short ones to the leg side, cut short wide ones, and respect the yorker.</li>
       </ol>
-      <p class="hint">Six legal balls, one wicket. Wides and no-balls add a run and are bowled again; a no-ball gives a free hit.</p>
+      <p class="hint">Six legal balls, one wicket. Wides and no-balls add a run and are bowled again; a no-ball gives a free hit.
+        Watch the bowler: on Easy and Medium a slower run-up or a flick at release gives a variation away.</p>
+      <button class="btn" id="hNets">Practise in the nets</button>
       <button class="btn primary" data-close>Got it</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovCal" hidden>
+    <div class="card">
+      <p class="kicker">Calibrate timing</p>
+      <p class="hint" id="calTxt">Tap the circle (or press Space) each time it flashes. Eight beats.</p>
+      <button class="beat" id="calBeat" aria-label="Tap on the beat"></button>
+      <p class="calres" id="calRes"></p>
+      <div class="row2">
+        <button class="btn primary" id="calGo">Start</button>
+        <button class="btn" id="calApply" disabled>Use it</button>
+      </div>
+      <button class="btn ghost" id="calClose">Close</button>
     </div>
   </div>
 

@@ -65,7 +65,11 @@ export function buildDelivery(type, bowler, prev, opts, r) {
   dec = clamp(dec * diff.deception, 0, 1);
   const noBall = r() < 0.008 + (1 - acc) * 0.03;
   const dev = seam + spin;
+  // Tells a sharp batter can learn: run-up rhythm and the wrist at release. Hard hides them.
+  const runup = diff.tells ? (type === 'slower' ? 1060 : type === 'armball' || type === 'flatter' ? 830 : 900) : 900;
+  const tell = diff.tells && (type === 'googly' || type === 'slower') ? (type === 'googly' ? 'wrist' : 'cutter') : null;
   return {
+    runup, tell,
     type, name: cls === 'FT' ? 'Full toss' : T.name, cls, len, line, kmh, swing, seam, spin, dev, hS, dec, noBall,
     spinner: bowler.spinner, loop: (T.loop || (bowler.spinner ? 0.6 : 0.25)),
     paceOff: venue.pace * (bowler.spinner ? 0.9 : 1) * (T.paceOff || 1),

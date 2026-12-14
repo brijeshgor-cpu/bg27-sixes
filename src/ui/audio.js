@@ -36,6 +36,8 @@ export class Sound {
   four() { this.tone(660, 0.14, { type: 'triangle', v: 0.14 }); this.tone(880, 0.22, { type: 'triangle', v: 0.14, delay: 0.1 }); this.crowd(0.18, 1.1); }
   six() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.22, { type: 'triangle', v: 0.13, delay: i * 0.07 })); this.crowd(0.3, 1.8); }
   wicket() { this.noise(0.14, { v: 0.4, f: 1100, q: 0.9 }); this.tone(200, 0.4, { type: 'sawtooth', v: 0.07, slide: 90 }); this.crowd(0.22, 1.2); }
+  tick() { this.tone(1320, 0.05, { type: 'square', v: 0.1 }); }
+  hum() { this.crowd(0.08, 2.4); }
   end() { [392, 523, 659, 784].forEach((f, i) => this.tone(f, 0.6, { v: 0.09, delay: i * 0.09 })); }
 }
 
