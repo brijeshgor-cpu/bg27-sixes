@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BG27 Sixes</title>
+<meta name="claude:search" content="BG27 Sixes is a minimalist cricket batting game: face six deliveries on a top-down field, pick a shot (controlled, attacking or lofted) and a direction, then time the hit on a timing meter. Dark interface with an emerald field, white fielders and a scoreboard. An arcade cricket six-hitting challenge in the spirit of reaction-timing sports games.">
+<meta name="theme-color" content="#0A0C0E">
+<script>/* theme before first paint: dark by default, Auto follows the device */(function(){try{var m=JSON.parse(localStorage.getItem("bg27sixes.settings")||"{}").theme||"dark";var l=m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.dataset.theme=l?"light":"dark";document.querySelector('meta[name="theme-color"]').content=l?"#F4F5F7":"#0A0C0E";}catch(e){}})();</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0d0c'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23d9473f'/%3E%3Cpath d='M10 10c4 3 4 9 0 12M22 10c-4 3-4 9 0 12' stroke='%23fff' stroke-width='1.4' fill='none' stroke-dasharray='1.5 1.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <section id="menu" class="screen on" aria-label="Main menu">
+    <div class="logo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="#d9473f"/><path d="M19 17c8 6 8 24 0 30M45 17c-8 6-8 24 0 30" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="3 3"/></svg>
+      <h1>BG27 <span>Sixes</span></h1>
+      <p class="tag">Six balls · Read the field · Time it</p>
+      <div class="rule"></div>
+    </div>
+    <p class="pb-line" id="menuPb"></p>
+    <nav class="menu-list">
+      <button class="btn primary big" id="mQuick">Quick play</button>
+      <button class="btn" id="mModes">Game modes</button>
+      <button class="btn" id="mDaily" disabled>Daily challenge <small>Soon</small></button>
+      <div class="row2">
+        <button class="btn" id="mRecords">Records</button>
+        <button class="btn" id="mHow">How to play</button>
+      </div>
+      <button class="btn ghost" id="mSettings">Settings</button>
+    </nav>
+  </section>
+
+  <section id="play" class="screen" aria-label="Game">
+    <header class="bar">
+      <div class="brand"><b>BG27</b> Sixes</div>
+      <div class="mode" id="modeName">Six Ball Challenge</div>
+      <div class="icons">
+        <button class="icon" id="bPause" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+      </div>
+    </header>
+
+    <div class="board">
+      <div class="score"><span id="sRuns">0</span><i>/</i><span id="sWk">0</span></div>
+      <div class="meta">
+        <div><b id="sBalls">6</b> balls left</div>
+        <div class="dim">Best <b id="sPb">0</b> · <span id="sDiff">Medium</span></div>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Cricket field. Tap to choose where to hit."></canvas>
+      <div class="flash" id="flash" aria-live="assertive"></div>
+      <div class="badge" id="freeHit" hidden>Free hit</div>
+      <div class="aimlbl" id="aimLbl"></div>
+    </div>
+
+    <div class="info">
+      <div><b id="iBowler">—</b><span id="iStyle" class="dim"></span></div>
+      <div class="r"><span id="iDel">—</span><span id="iSub" class="dim"></span></div>
+    </div>
+
+    <div class="meter" id="meter" aria-hidden="true">
+      <div class="track" id="mTrack"></div>
+      <div class="mk" id="mMark"></div>
+      <div class="tap" id="mTap"></div>
+    </div>
+
+    <div class="controls">
+      <div class="seg" role="radiogroup" aria-label="Shot type">
+        <button data-intent="controlled" role="radio">Controlled<small>Ground, safe</small></button>
+        <button data-intent="attacking" role="radio">Attacking<small>Hard, low</small></button>
+        <button data-intent="lofted" role="radio">Lofted<small>Go big</small></button>
+      </div>
+      <button class="btn primary hit" id="bHit">Bowl</button>
+    </div>
+  </section>
+
+  <div class="ov" id="ovResult" hidden>
+    <div class="card">
+      <p class="kicker" id="rTitle">Innings complete</p>
+      <div class="rscore" id="rScore">0</div>
+      <p class="newpb" id="rPb" hidden>New personal best</p>
+      <div class="chips big" id="rChips"></div>
+      <div class="rstats" id="rStats"></div>
+      <div class="row2">
+        <button class="btn primary" id="rAgain">Play again</button>
+        <button class="btn" id="rMenu">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ov" id="ovPause" hidden>
+    <div class="card">
+      <p class="kicker">Paused</p>
+      <button class="btn primary" id="pResume">Resume</button>
+      <button class="btn" id="pRestart">Restart</button>
+      <button class="btn" id="pSettings">Settings</button>
+      <button class="btn ghost" id="pQuit">Quit to menu</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovModes" hidden>
+    <div class="card">
+      <p class="kicker">Game modes</p>
+      <div class="modes" id="modesList"></div>
+      <button class="btn ghost" data-close>Close</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovSettings" hidden>
+    <div class="card">
+      <p class="kicker">Settings</p>
+      <div class="set">
+        <label>Difficulty</label>
+        <div class="seg small" id="setDiff">
+          <button data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button>
+        </div>
+        <p class="hint" id="diffHint"></p>
+      </div>
+      <div class="set">
+        <label>Appearance</label>
+        <div class="seg small" id="setTheme"><button data-v="dark">Dark</button><button data-v="light">Light</button><button data-v="auto">Auto</button></div>
+      </div>
+      <div class="set tog"><label for="setSound">Sound</label><input type="checkbox" id="setSound" role="switch"></div>
+      <div class="set tog"><label for="setHaptics">Vibration <small id="hapticNote"></small></label><input type="checkbox" id="setHaptics" role="switch"></div>
+      <div class="set tog"><label for="setTap">Tap the field to play the shot</label><input type="checkbox" id="setTap" role="switch"></div>
+      <div class="set">
+        <label for="setOffset">Timing offset <b id="offVal">0 ms</b></label>
+        <input type="range" id="setOffset" min="-100" max="100" step="5">
+        <p class="hint">If your shots feel late on this device, move it left.</p>
+      </div>
+      <button class="btn primary" data-close>Done</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovRecords" hidden>
+    <div class="card">
+      <p class="kicker">Records</p>
+      <div class="rec" id="recList"></div>
+      <button class="btn ghost" id="recReset">Reset records</button>
+      <button class="btn primary" data-close>Close</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovHow" hidden>
+    <div class="card how">
+      <p class="kicker">How to play</p>
+      <ol>
+        <li><b>Read the field.</b> White circles are fielders. Deep ones guard the rope; gaps are runs.</li>
+        <li><b>Aim.</b> Tap the field (or use ← →) to pick where you want to hit.</li>
+        <li><b>Choose a shot.</b> Controlled is safe along the ground. Attacking is harder and lower. Lofted goes for six, and can be caught.</li>
+        <li><b>Bowl, then time it.</b> Press Bowl (or Space). Hit (Space, the button, or tap the field) as the ball reaches you: green is perfect.</li>
+        <li><b>Match the ball.</b> Loft full balls, pull short ones to the leg side, cut short wide ones, and respect the yorker.</li>
+      </ol>
+      <p class="hint">Six legal balls, one wicket. Wides and no-balls add a run and are bowled again; a no-ball gives a free hit.</p>
+      <button class="btn primary" data-close>Got it</button>
+    </div>
+  </div>
+
+</div>
+<script type="module" src="src/ui/main.js"></script>
+</body>
+</html>
