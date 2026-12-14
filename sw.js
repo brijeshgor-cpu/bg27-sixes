@@ -1,6 +1,6 @@
 // Network first, cache as the fallback: you always get the newest build when online, and the game still opens offline.
 // Bump VERSION with each release so old caches are cleared.
-const VERSION = 'sixes-v2';
+const VERSION = 'sixes-v3';
 const CORE = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'version.json', 'icons/icon-192.png',
   'src/ui/main.js', 'src/ui/render.js', 'src/ui/audio.js', 'src/ui/store.js', 'src/ui/board.js',
   'src/engine/rng.js', 'src/engine/geometry.js', 'src/engine/config.js', 'src/engine/timing.js', 'src/engine/shots.js',

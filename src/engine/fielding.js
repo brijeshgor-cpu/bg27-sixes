@@ -17,7 +17,7 @@ export function buildField(id, bowler, venue) {
   return { id, name: FORMATIONS[id].name, keeperUp, fielders: out };
 }
 
-const runsFor = (t) => (t < 3.2 ? 0 : Math.min(3, 1 + Math.floor((t - 3.2) / 3.0)));
+const runsFor = (t) => (t < 2.4 ? 0 : Math.min(3, 1 + Math.floor((t - 2.4) / 2.6)));
 const throwT = (p) => Math.min(hyp(p.x, p.y - 10), hyp(p.x, p.y + 10)) / 28 + 0.3;
 
 // ang (deg), v (m/s off the bat), al (launch angle, deg). Returns the result and a path for animation.

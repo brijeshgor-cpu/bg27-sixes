@@ -221,6 +221,7 @@ import { boardOn, getBoard, submitScore } from './board.js';
     if (err != null) {
       const pos = meterPos(kin.yC + (err / 1000) * kin.vC, kin, W);
       $('mTap').style.left = `${Math.max(0, Math.min(100, pos * 100))}%`; $('mTap').style.opacity = 1;
+      $('mTap').className = `tap ${res.contact ? 'hit' : 'miss'}`; $('mTap').dataset.l = res.contact ? 'Hit' : 'Missed';
     }
     let dur, path = null, t0 = t;
     if (res.contact && res.path && res.path.length > 1) {
@@ -232,7 +233,7 @@ import { boardOn, getBoard, submitScore } from './board.js';
         t0 = t + HITSTOP;
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { const sg = $('stage'); sg.classList.remove('shake'); void sg.offsetWidth; sg.classList.add('shake'); }
       }
-      sound.bat(res.zone === 'perfect' ? 1 : Math.max(0.2, res.Q || 0.3));
+      sound.bat(res.zone === 'perfect' ? 1 : Math.max(0.2, res.Q || 0.3)); vibrate(S.haptics, 12);
     } else {
       dur = 420;
       if (err != null) sound.mistime();
@@ -270,6 +271,10 @@ import { boardOn, getBoard, submitScore } from './board.js';
     else if (r.kind === 'wide') { cls = 'dot'; main = 'Wide'; sub = '+1, bowl it again'; }
     else if (r.runs > 0) { cls = 'dot'; main = r.runs === 1 ? '1 run' : `${r.runs} runs`; if (r.dropped) sub = `Dropped! ${sub}`; }
     else if (r.dropped) { main = 'Dropped!'; }
+    else if (r.contact) {   // hit it, but straight to someone: say so, or it looks like a miss
+      const f = r.fielder >= 0 ? r.field.fielders[r.fielder] : null;
+      main = 'Fielded'; sub = `${sub}${f ? ` · stopped by ${f.keeper ? 'the keeper' : f.name.toLowerCase()}` : ''}`;
+    } else if (r.err != null && !r.wicket) { main = 'Missed'; sub = zn && zn !== 'missed it' ? `Played and missed, ${zn}` : 'Played and missed'; }
     if (r.extras && r.del.noBall) sub = `No-ball +1 · free hit next${sub ? ` · ${sub}` : ''}`;
     if (game.mode.practice && r.wicket) sub = `${sub ? `${sub} · ` : ''}nets: you bat on`;
     flash(main, sub, cls);

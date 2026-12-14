@@ -64,9 +64,13 @@ replaying the seed and the submitted inputs.
 
 | Simulated player | Timing SD | Average | Median | 90th pct | Out | Sixes per ball |
 | --- | --- | --- | --- | --- | --- | --- |
-| Beginner (random aim and shot) | 110 ms | 3.4 | 2 | 9 | 67% | 0.03 |
-| Competent (sensible plan, misreads length) | 60 ms | 6.3 | 6 | 14 | 57% | 0.08 |
-| Expert (reads length, aims at gaps) | 30 ms | 15.1 | 16 | 26 | 37% | 0.22 |
+| Beginner (random aim and shot) | 110 ms | 4.0 | 3 | 10 | 69% | 0.03 |
+| Competent (sensible plan, misreads length) | 60 ms | 7.1 | 7 | 15 | 58% | 0.08 |
+| Expert (reads length, aims at gaps) | 30 ms | 15.7 | 16 | 26 | 38% | 0.22 |
+
+Running: a single needs 2.4 s from bat to the fielder's throw, and each extra run 2.6 s more (it was 3.2 s and 3.0 s, so a
+well-hit drive stopped by an infielder scored nothing). With perfect timing into a gap, ground shots now score a dot 8–15%
+of the time and a four 42%.
 
 36 (six sixes) happens in about 0.1% of expert games. The Death-over specialist is the hardest bowler
 (expert average 8.6). Easy lifts a competent player from 6.6 to 8.0; Hard drops it to 5.5.
