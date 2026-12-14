@@ -4,7 +4,7 @@ import { DIFF, LENGTH_NAMES, dailyInfo, VENUES } from '../engine/config.js';
 import { windowMs, ballAt, ZONES, MISS_T } from '../engine/timing.js';
 import { angleOf, sectorName, AIM_MAX, BAT } from '../engine/geometry.js';
 import { explain } from '../engine/explain.js';
-import { Renderer, drawSide } from './render.js';
+import { Renderer } from './render.js';
 import { Sound, vibrate, canVibrate } from './audio.js';
 import { load, save, record, chipChar, SETTINGS, STATS } from './store.js';
 import { boardOn, getBoard, submitScore } from './board.js';
@@ -14,12 +14,11 @@ import { boardOn, getBoard, submitScore } from './board.js';
   const S = load('settings', SETTINGS);
   const stats = load('stats', STATS);
   const sound = new Sound(); sound.on = S.sound;
-  const cv = $('cv'), R = new Renderer(cv), side = $('side');
+  const cv = $('cv'), R = new Renderer(cv);
   const NEXT_DELAY = 750, HITSTOP = 70, X_EXAG = 1.6;   // lateral movement drawn 1.6× so swing and turn read on a phone
 
   let game = null, lastOpts = { mode: 'sixball' }, phase = 'menu', aim = S.aim, intent = S.intent;
   let tRun = 0, tRel = 0, res = null, anim = null, prevField = null, fieldT = 0, flashTimer = 0, aimLive = false;
-  let sideCol = null;
 
   const now = () => performance.now();
   const evTime = (e) => { const t = e && e.timeStamp; const n = now(); return t && Math.abs(n - t) < 1000 ? t : n; };
@@ -88,8 +87,6 @@ import { boardOn, getBoard, submitScore } from './board.js';
     document.documentElement.dataset.theme = light ? 'light' : 'dark';
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = light ? '#F4F5F7' : '#0A0C0E';
     R.theme(light);
-    const cs = getComputedStyle(document.documentElement), v = (k) => cs.getPropertyValue(k).trim();
-    sideCol = { line: v('--line2'), mute: v('--mute'), ink: v('--ink'), warn: v('--warn'), trail: light ? 'rgba(18,22,27,.35)' : 'rgba(241,243,245,.4)' };
   }
   mq.addEventListener?.('change', applyTheme);
   $('setTheme').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.theme = b.dataset.v; persist(); applyTheme(); drawSettings(); };
@@ -493,7 +490,6 @@ import { boardOn, getBoard, submitScore } from './board.js';
 
       const st = { venue: game.venue, fielders: game.field.fielders, aim, aimLive, bowlerY: -12, swing: aim * 0.4 };
       if (prevField && t - fieldT < 450) { st.prev = prevField; st.blend = (t - fieldT) / 450; } else prevField = null;
-      let sideSt = null;
       if (phase === 'runup') st.bowlerY = -24 + 13.7 * Math.min(1, (t - tRun) / runup);
       if (phase === 'flight') {
         const el = t - tRel, b = ballAt(del, kin, el);
@@ -501,7 +497,6 @@ import { boardOn, getBoard, submitScore } from './board.js';
         if (del.tell && el < 260) st.tell = { k: el / 260 };
         const pts = []; for (let m = 0; m < el; m += 25) pts.push(ballAt(del, kin, m)); pts.push(b);
         st.dtrail = pts.map(exag);
-        sideSt = { pts, bounce: kin.yB != null && b.y >= kin.yB ? kin.yB : null };
         if (game.diff.cue && kin.yB != null) st.cue = { x: del.pitchX * X_EXAG, y: kin.yB, a: b.y < kin.yB ? 0.9 : Math.max(0, 0.9 - (b.y - kin.yB) / 6) };
         const pos = meterPos(b.y, kin, W), mk = $('mMark');
         const hide = game.diff.hideMarker && pos > 0.5;
@@ -512,9 +507,6 @@ import { boardOn, getBoard, submitScore } from './board.js';
         st.bowlerY = -10.3;
         const k = Math.max(0, Math.min(1, (t - anim.t0) / anim.dur));
         st.fielders = res.field.fielders;   // game.field is already the next ball's field
-        const aEl = Math.min(anim.hitAt, anim.kin.T + 200), pts = [];
-        for (let m = 0; m < aEl; m += 25) pts.push(ballAt(anim.del, anim.kin, m));
-        sideSt = { pts, bounce: anim.kin.yB };
         if (anim.path) {
           const P = anim.path, tEnd = P[P.length - 1].t, tt = k * tEnd;
           let i = 1; while (i < P.length - 1 && P[i].t < tt) i++;
@@ -535,7 +527,6 @@ import { boardOn, getBoard, submitScore } from './board.js';
         if (k >= 1 && !anim.done) { anim.done = true; finishBall(); }
       }
       R.draw(st);
-      if (sideCol) drawSide(side, sideSt, sideCol);
     }
     requestAnimationFrame(frame);
   }

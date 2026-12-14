@@ -84,7 +84,6 @@ a six, skill ordering, reproducibility and player-independent deliveries.
   starts is the nets; nothing is recorded.
 
 ## Reading the ball
-- A side-on strip above the meter shows the ball's height from release to the bat, with the bounce point.
 - The top-down view leaves a trail of the delivery; sideways movement is drawn 1.6× so swing and turn read on a phone.
 - After each ball the why line gives Time, Shot and Line scores (0–100) and one sentence (`explain()`).
 - Tells on Easy and Medium: the slower ball has a longer run-up (1.06 s vs 0.9 s), the arm ball and flatter one a

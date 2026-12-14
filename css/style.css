@@ -132,8 +132,6 @@ input[type=range]{width:100%;accent-color:var(--good);height:32px}
 .mrow b{display:block} .mrow span{font-size:13px;color:var(--mute)}
 .mrow .btn{min-height:40px}
 
-/* side-on strip: ball height from release to the bat */
-.side{display:block;height:30px;width:calc(100% - 24px);margin:4px 12px 0}
 .why{min-height:34px;margin:2px 16px 0;font-size:13px;line-height:1.3;color:var(--mute);display:flex;gap:8px;align-items:flex-start}
 .why b{color:var(--ink);font-weight:600}
 .why .sc{flex:none;display:flex;gap:4px}
@@ -165,5 +163,5 @@ input[type=range]{width:100%;accent-color:var(--good);height:32px}
 .stage.shake{animation:shk .18s linear}
 @keyframes shk{25%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,1px)}}
 
-@media (max-height:700px){.why{min-height:30px;font-size:12px}.side{height:24px}.score{font-size:32px}.board{padding:8px 12px}.hit{min-height:52px}.seg button{min-height:42px}.seg button small{display:none}}
+@media (max-height:700px){.why{min-height:30px;font-size:12px}.score{font-size:32px}.board{padding:8px 12px}.hit{min-height:52px}.seg button{min-height:42px}.seg button small{display:none}}
 @media (prefers-reduced-motion:reduce){.flash.show{animation-duration:.01s;opacity:1}.btn{transition:none}}
