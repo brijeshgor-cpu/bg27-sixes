@@ -1,0 +1,246 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="http://localhost:8765/css/style.css">
+<style>
+body{margin:0;background:#050607;display:block;height:auto;overflow:visible}
+.wrap{display:flex;gap:36px;padding:34px 40px 30px;align-items:flex-start}
+.col{display:grid;gap:12px;justify-items:center}
+.cap{color:#8B939C;font:600 15px Inter;letter-spacing:.02em}
+.cap b{color:#F1F3F5}
+.title{color:#F1F3F5;font:800 26px Inter;letter-spacing:-.02em;padding:26px 40px 0}
+.title span{color:#34C17B}
+.sub{color:#8B939C;font:500 15px Inter;padding:6px 40px 0;max-width:820px;line-height:1.45}
+.phone{width:390px;height:780px;border-radius:44px;border:10px solid #1d2126;background:var(--bg);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.phone .screen{display:flex;flex-direction:column;height:100%;position:static}
+.phone .stage{flex:1}
+.callout{position:absolute;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}
+.callout b{display:block;font:800 34px/1 Inter;letter-spacing:-.03em;color:var(--good);text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.callout small{display:inline-block;margin-top:6px;font:700 12px Inter;color:#0A0C0E;background:#F1F3F5;border-radius:20px;padding:3px 10px}
+.pill{position:absolute;font:700 11px Inter;padding:3px 9px;border-radius:20px;background:var(--glass);border:1px solid var(--line);color:var(--ink);backdrop-filter:blur(6px)}
+.loft{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--panel);border:1px solid var(--line);border-radius:999px;font-size:14px}
+.loft small{color:var(--mute);font-weight:500;margin-left:4px}
+.sw{width:42px;height:26px;border-radius:13px;background:var(--line2);position:relative;display:block}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.sw.on{background:var(--good)} .sw.on::after{left:19px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.side{min-height:84px;border-radius:22px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font:800 18px Inter;letter-spacing:-.01em}
+.side span{display:grid;text-align:center}
+.side small{font:600 11px Inter;color:var(--mute);letter-spacing:.04em;margin-top:2px}
+.side svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.side.down{background:var(--sel);color:var(--on-sel);border-color:var(--sel);transform:scale(.97)}
+.side.down small{color:inherit;opacity:.6}
+.why{height:auto}
+.tt{display:inline-grid;gap:5px;margin-top:8px;background:rgba(10,12,14,.82);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:8px 12px 7px;backdrop-filter:blur(6px)}
+.tt .bar{position:relative;width:168px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(241,243,245,.18) 0 36%,#34C17B 36% 64%,rgba(241,243,245,.18) 64%)}
+.tt .bar i{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #E2A53C;transform:translate(-50%,-50%);box-sizing:border-box}
+.tt .lb{display:flex;justify-content:space-between;font:700 10px Inter;color:#8B939C;letter-spacing:.04em;text-transform:uppercase}
+.tt .v{font:800 13px Inter;color:#F1F3F5}
+.tt .v em{font-style:normal;color:#E2A53C}
+.callout .warnc{color:#E2A53C;font-size:28px;white-space:nowrap}
+</style></head><body>
+<div id="out"></div>
+<script>
+const OPT = new URLSearchParams(location.search).get('o');
+const phone = (id, opts) => `
+<div class="phone"><section class="screen on">
+ <header class="bar"><div class="brand"><b>BG27</b> Sixes</div><div class="mode">Six Ball Challenge</div><div class="icons"><button class="icon"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button></div></header>
+ <div class="board"><div class="score"><span>${opts.score}</span></div>
+  <div class="meta"><div><b>${opts.left}</b> balls left</div><div class="dim">Best 22 · Medium</div></div>
+  <div class="chips">${opts.chips}</div></div>
+ <div class="stage" style="position:relative"><canvas id="${id}" style="position:absolute;inset:0;width:100%;height:100%"></canvas>${opts.over || ''}</div>
+ <div class="info"><div><b>Jake Harlow</b><span class="dim">Right-arm fast</span></div><div class="r"><span>${opts.del}</span><span class="dim">${opts.dsub}</span></div></div>
+ ${opts.meter || ''}
+ <div class="why" style="${opts.why ? '' : 'visibility:hidden'}">${opts.why || '.'}</div>
+ <div class="controls">
+  <div class="loft"><span><b>Loft</b> <small>hit it in the air</small></span><i class="sw ${opts.loft ? 'on' : ''}"></i></div>
+  <div class="two">
+   <button class="side ${opts.press === 'l' ? 'down' : ''}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Leg side<small>A · ←</small></span></button>
+   <button class="side ${opts.press === 'r' ? 'down' : ''}"><span>Off side<small>D · →</small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div></div>
+</section></div>`;
+const chips = '<span class="chip run">1</span><span class="chip four">4</span><span class="chip todo now"></span><span class="chip todo"></span><span class="chip todo"></span><span class="chip todo"></span>';
+const whyHit = '<span class="sc"><span class="hi">Time 96</span><span class="hi">Shot 92</span><span class="hi">Line 100</span></span><span><b style="color:var(--good)">Middled. 118 km/h off the bat, through the gap at cover.</b></span>';
+
+function canvasFor(id) {
+  const cv = document.getElementById(id), r = cv.getBoundingClientRect(), d = 2;
+  cv.width = r.width * d; cv.height = r.height * d; const c = cv.getContext('2d'); c.scale(d, d); return [c, r.width, r.height];
+}
+
+// ---------------- Option A: batter's-eye ----------------
+function batterView(id, t) {
+  const [c, W, H] = canvasFor(id);
+  // camera behind the batter, looking down the pitch
+  const cam = { x: 0.1, y: 17.5, h: 2.5 }, f = W * 1.75, hz = H * 0.22;
+  const P = (x, y, h) => { const d = cam.y - y; return [W / 2 + f * (x - cam.x) / d, hz + f * (cam.h - h) / d, f / d]; };
+  // sky / stands
+  let g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, '#0B0E10'); g.addColorStop(1, '#162026'); c.fillStyle = g; c.fillRect(0, 0, W, hz);
+  c.fillStyle = '#1B252B'; c.fillRect(0, hz - 16, W, 16);   // stand
+  for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(255,255,255,${0.03 + (i % 3) * 0.015})`; c.fillRect(i * W / 40, hz - 14 + (i % 4), W / 60, 3); }
+  // outfield with mown stripes in perspective
+  g = c.createLinearGradient(0, hz, 0, H); g.addColorStop(0, '#0C4A32'); g.addColorStop(1, '#13704A'); c.fillStyle = g; c.fillRect(0, hz, W, H - hz);
+  for (let y = -70; y < 13; y += 8) { const a = P(-80, y, 0), b = P(80, y, 0), a2 = P(-80, y + 4, 0), b2 = P(80, y + 4, 0);
+    c.fillStyle = 'rgba(255,255,255,.035)'; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(b2[0], b2[1]); c.lineTo(a2[0], a2[1]); c.fill(); }
+  // boundary rope
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; c.beginPath(); { const a = P(-70, -58, 0), b = P(70, -58, 0); c.moveTo(0, a[1]); c.lineTo(W, b[1]); } c.stroke();
+  // fielders in the distance
+  [[-14, -18], [12, -20], [-30, -40], [26, -44], [3, -52], [-45, -10], [40, -8]].forEach(([x, y]) => { const [px, py, s] = P(x, y, 0);
+    c.fillStyle = '#F1F3F5'; c.beginPath(); c.ellipse(px, py - s * 0.85, s * 0.22, s * 0.85, 0, 0, Math.PI * 2); c.fill(); });
+  // pitch
+  const q = [P(-1.5, -11.5, 0), P(1.5, -11.5, 0), P(1.5, 11.5, 0), P(-1.5, 11.5, 0)];
+  c.fillStyle = '#B5A57A'; c.beginPath(); q.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.2;
+  for (const y of [-8.78, 8.78]) { const a = P(-1.6, y, 0), b = P(1.6, y, 0); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+  // far stumps + bowler
+  for (const sx of [-0.11, 0, 0.11]) { const a = P(sx, -10, 0), b = P(sx, -10, 0.71); c.strokeStyle = '#f4efe1'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+  { const [bx, by, s] = P(-0.9, t.contact ? -9.2 : -9.8, 0); c.fillStyle = '#20282c'; c.strokeStyle = '#E2A53C'; c.lineWidth = 2;
+    c.beginPath(); c.ellipse(bx, by - s * 0.9, s * 0.25, s * 0.9, 0, 0, Math.PI * 2); c.fill(); c.stroke(); }
+  // ball path
+  const path = (u) => { // u 0..1 from release to bat; bounce at 0.62
+    const y = -9.6 + u * 19.0, x = -0.5 + u * 0.45 + (u > 0.62 ? (u - 0.62) * 0.35 : 0);
+    const h = u < 0.62 ? 2.2 * (1 - u / 0.62) + 0.4 * Math.sin(Math.PI * u / 0.62) * 0.2 : 0.9 * Math.sin(Math.PI * (u - 0.62) / 0.75);
+    return P(x, y, Math.max(0, h)); };
+  // bounce mark
+  { const [bx, by, s] = P(-0.16, 2.4, 0); c.strokeStyle = 'rgba(226,165,60,.9)'; c.lineWidth = 2; c.beginPath(); c.ellipse(bx, by, s * 0.35, s * 0.12, 0, 0, Math.PI * 2); c.stroke(); }
+  const uEnd = t.contact ? 1 : t.u;
+  c.beginPath(); for (let u = 0; u <= uEnd; u += 0.02) { const [x, y] = path(u); u ? c.lineTo(x, y) : c.moveTo(x, y); }
+  c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 2; c.stroke();
+  // near stumps
+  for (const sx of [-0.11, 0, 0.11]) { const a = P(sx, 10, 0), b = P(sx, 10, 0.71); c.strokeStyle = '#f4efe1'; c.lineWidth = 3; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+  // batter (from behind)
+  const [px, py, s0] = P(-0.55, 10.3, 0), s = s0 * 0.78;
+  c.fillStyle = '#1a2024'; c.strokeStyle = '#F1F3F5'; c.lineWidth = 2;
+  c.beginPath(); c.roundRect(px - s * 0.28, py - s * 1.55, s * 0.56, s * 1.1, s * 0.2); c.fill(); c.stroke();   // body
+  c.beginPath(); c.arc(px, py - s * 1.75, s * 0.22, 0, Math.PI * 2); c.fill(); c.stroke();                       // helmet
+  c.fillRect(px - s * 0.22, py - s * 0.5, s * 0.16, s * 0.5); c.fillRect(px + s * 0.06, py - s * 0.5, s * 0.16, s * 0.5);  // legs
+  // bat
+  c.save(); c.translate(px + s * 0.22, py - s * 1.05);
+  c.rotate(t.contact ? -2.3 : 0.35);
+  c.fillStyle = '#E8D9B0'; c.beginPath(); c.roundRect(-s * 0.07, 0, s * 0.14, s * 0.28, 3); c.fill();
+  c.beginPath(); c.roundRect(-s * 0.12, s * 0.26, s * 0.24, s * 0.95, s * 0.06); c.fill(); c.restore();
+  if (!t.contact) { const [x, y, ss] = path(t.u); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, Math.max(3.5, ss * 0.06), 0, Math.PI * 2); c.fill();
+    // shadow
+    const yy = -9.6 + t.u * 19.0, [sx2, sy2, s2] = P(-0.5 + t.u * 0.45, yy, 0); c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(sx2, sy2, s2 * 0.07, s2 * 0.025, 0, 0, Math.PI * 2); c.fill(); }
+  else {
+    // impact at the bat
+    const [ix, iy] = path(0.985); const R = 24;
+    const rg = c.createRadialGradient(ix, iy, 0, ix, iy, R * 1.6); rg.addColorStop(0, 'rgba(255,255,255,.95)'); rg.addColorStop(0.25, 'rgba(52,193,123,.85)'); rg.addColorStop(1, 'rgba(52,193,123,0)');
+    c.fillStyle = rg; c.beginPath(); c.arc(ix, iy, R * 1.6, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 2.5; for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 + 0.2; c.beginPath(); c.moveTo(ix + Math.cos(a) * R * 0.75, iy + Math.sin(a) * R * 0.75); c.lineTo(ix + Math.cos(a) * R * 1.25, iy + Math.sin(a) * R * 1.25); c.stroke(); }
+    // ball leaving: streak towards cover (off side, away from camera)
+    const [ex, ey] = P(13, -4, 0.6);
+    const lg = c.createLinearGradient(ix, iy, ex, ey); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(255,255,255,.9)');
+    c.strokeStyle = lg; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(ix, iy); c.quadraticCurveTo((ix + ex) / 2, iy - 10, ex, ey); c.stroke();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(ex, ey, 3.5, 0, Math.PI * 2); c.fill();
+  }
+}
+
+// ---------------- Option B: top-down with gaps and a contact close-up ----------------
+const FIELD = [[-14, -9, 'Mid-on'], [14, -9, 'Mid-off'], [21, 4, 'Cover'], [23, 12, 'Point'], [-22, 6, 'Mid-wicket'], [-18, 16, 'Sq leg'], [32, -36, 'Long-off'], [-34, -34, 'Long-on'], [3, 21, 'Keeper']];
+function topView(id, t) {
+  const [c, W, H] = canvasFor(id);
+  const vbq = 64, vbs = 60; let cam = t.zoom ? { cx: 2, cy: 7, s: W / 15 } : { cx: 0, cy: 0, s: Math.min(W / (2 * (vbq + 2)), H / (2 * (vbs + 2))) };
+  const w2s = (x, y) => [W / 2 + (x - cam.cx) * cam.s, H / 2 + (y - cam.cy) * cam.s], s = cam.s;
+  c.fillStyle = '#0C0F11'; c.fillRect(0, 0, W, H);
+  const [ox, oy] = w2s(0, 0);
+  c.save(); c.beginPath(); c.ellipse(ox, oy, vbq * s, vbs * s, 0, 0, Math.PI * 2); c.fillStyle = '#0F5F40'; c.fill(); c.clip();
+  c.fillStyle = '#0D583B'; for (let x = -vbq; x < vbq; x += 16) { const [px] = w2s(x, 0); c.fillRect(px, 0, 8 * s, H); }
+  c.restore();
+  c.beginPath(); c.ellipse(ox, oy, vbq * s, vbs * s, 0, 0, Math.PI * 2); c.strokeStyle = 'rgba(255,255,255,.78)'; c.lineWidth = 1.5; c.stroke();
+  c.beginPath(); c.ellipse(ox, oy, 27.4 * s, 30.4 * s, 0, 0, Math.PI * 2); c.setLineDash([4, 6]); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 1; c.stroke(); c.setLineDash([]);
+  const B = [0, 10];
+  const ang = (x, y) => Math.atan2(x - B[0], -(y - B[1]));
+  if (!t.zoom && !t.noShade) {
+    // each fielder's reach: a soft wedge from the bat (what they can cut off along the ground)
+    FIELD.forEach(([x, y, n]) => { if (n === 'Keeper') return;
+      const a = ang(x, y), d = Math.hypot(x - B[0], y - B[1]), half = Math.atan2(n.startsWith('Long') ? 9 : 5.5, d);
+      const R = d + (n.startsWith('Long') ? 8 : 6);
+      c.beginPath(); const [bx, by] = w2s(...B); c.moveTo(bx, by);
+      for (let k = 0; k <= 12; k++) { const aa = a - half + (2 * half * k) / 12; const [px, py] = w2s(B[0] + Math.sin(aa) * R, B[1] - Math.cos(aa) * R); c.lineTo(px, py); }
+      c.closePath(); c.fillStyle = 'rgba(10,12,14,.28)'; c.fill(); });
+    // where each side's button sends it: early = straighter, perfect = in front of square, late = behind square
+    if (!t.ring) { const rays = [[22, 'early', 0], [68, 'perfect', 1], [128, 'late', 0], [-22, 'early', 0], [-68, 'perfect', 1], [-128, 'late', 0]];
+    const [bx, by] = w2s(...B);
+    rays.forEach(([deg, lab, good]) => { const r = deg * Math.PI / 180, L = good ? 58 : 54, [ex, ey] = w2s(B[0] + Math.sin(r) * L, B[1] - Math.cos(r) * L);
+      c.strokeStyle = good ? 'rgba(52,193,123,.95)' : 'rgba(241,243,245,.45)'; c.lineWidth = good ? 2.2 : 1.4; c.setLineDash(good ? [] : [4, 5]);
+      c.beginPath(); c.moveTo(bx, by); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]);
+      const lr = good ? L * 0.62 : L * 0.8, [lx, ly] = w2s(B[0] + Math.sin(r) * lr, B[1] - Math.cos(r) * lr);
+      c.font = '700 10px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      const w = c.measureText(lab).width + 10; c.fillStyle = good ? '#34C17B' : 'rgba(10,12,14,.75)'; c.beginPath(); c.roundRect(lx - w / 2, ly - 8, w, 16, 8); c.fill();
+      c.fillStyle = good ? '#06140D' : '#F1F3F5'; c.fillText(lab, lx, ly + 0.5); }); }
+  }
+  // pitch + stumps
+  const [px0, py0] = w2s(-1.5, -11.2); c.fillStyle = 'rgba(181,165,122,.7)'; c.fillRect(px0, py0, 3 * s, 22.4 * s);
+  c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = Math.max(1, 0.06 * s);
+  for (const y of [-8.78, 8.78]) { const [a1, b1] = w2s(-1.6, y), [a2, b2] = w2s(1.6, y); c.beginPath(); c.moveTo(a1, b1); c.lineTo(a2, b2); c.stroke(); }
+  // fielders
+  FIELD.forEach(([x, y, n]) => { const [fx, fy] = w2s(x, y); c.beginPath(); c.arc(fx, fy, Math.max(4.5, 1.05 * s), 0, Math.PI * 2); c.fillStyle = n === 'Keeper' ? '#c9d6cf' : '#F1F3F5'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#0A0C0E'; c.stroke(); });
+  const [bwx, bwy] = w2s(-0.8, -10.3); c.beginPath(); c.arc(bwx, bwy, Math.max(5, 0.6 * s), 0, Math.PI * 2); c.fillStyle = '#1c2420'; c.fill(); c.strokeStyle = '#E2A53C'; c.lineWidth = 2; c.stroke();
+  // batter + bat
+  const [tx, ty] = w2s(0.35, 9.25), r0 = Math.max(5, 0.55 * s);
+  c.beginPath(); c.arc(tx, ty, r0, 0, Math.PI * 2); c.fillStyle = '#1c2420'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+  if (!t.zoom) {
+    const bp = (u) => [-0.5 + u * 0.6 + (u > 0.6 ? (u - 0.6) * 0.6 : 0), -9.6 + u * 19.2];
+    const RC = bp(0.94), [rx, ry] = w2s(...RC), R0 = 15;
+    const uu = t.shot ? 0.985 : t.u;
+    const pts = []; for (let u = 0; u <= uu + 1e-6; u += 0.02) pts.push(bp(Math.min(u, uu)));
+    c.beginPath(); pts.forEach(([x, y], i) => { const [a, b] = w2s(x, y); i ? c.lineTo(a, b) : c.moveTo(a, b); }); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 2; c.stroke();
+    if (t.ring === 'far') {
+      // approach ring closes in on the target ring as the ball comes
+      c.beginPath(); c.arc(rx, ry, R0 + 34, 0, Math.PI * 2); c.strokeStyle = 'rgba(241,243,245,.55)'; c.lineWidth = 1.6; c.stroke();
+      c.beginPath(); c.arc(rx, ry, R0, 0, Math.PI * 2); c.strokeStyle = 'rgba(241,243,245,.7)'; c.lineWidth = 2; c.stroke();
+    } else if (t.ring === 'on') {
+      const g = c.createRadialGradient(rx, ry, R0 * 0.4, rx, ry, R0 * 2.4); g.addColorStop(0, 'rgba(52,193,123,.55)'); g.addColorStop(1, 'rgba(52,193,123,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(rx, ry, R0 * 2.4, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(rx, ry, R0, 0, Math.PI * 2); c.strokeStyle = '#34C17B'; c.lineWidth = 5; c.stroke();
+      c.beginPath(); c.arc(rx, ry, R0 + 3.5, 0, Math.PI * 2); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1.5; c.stroke();
+    } else if (t.ring === 'after') {
+      c.beginPath(); c.arc(rx, ry, R0, 0, Math.PI * 2); c.strokeStyle = 'rgba(241,243,245,.25)'; c.lineWidth = 2; c.setLineDash([3, 4]); c.stroke(); c.setLineDash([]);
+    }
+    if (!t.shot) { const [lx, ly] = pts[pts.length - 1], [bx2, by2] = w2s(lx, ly); c.fillStyle = '#fff'; c.beginPath(); c.arc(bx2, by2, 4.5, 0, Math.PI * 2); c.fill(); }
+    if (t.shot) {
+      // late on the off side: ball past the ring when the bat came down, goes behind square to point
+      const [hx, hy] = w2s(...bp(0.985));
+      c.beginPath(); c.arc(hx, hy, 5.5, 0, Math.PI * 2); c.strokeStyle = '#E2A53C'; c.lineWidth = 2; c.stroke();
+      const r = 112 * Math.PI / 180, L = 22.5, E = [bp(0.985)[0] + Math.sin(r) * L, bp(0.985)[1] - Math.cos(r) * L], [ex, ey] = w2s(...E);
+      const lg = c.createLinearGradient(hx, hy, ex, ey); lg.addColorStop(0, 'rgba(255,255,255,.1)'); lg.addColorStop(1, 'rgba(255,255,255,.9)');
+      c.strokeStyle = lg; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(hx, hy); c.lineTo(ex, ey); c.stroke();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(ex, ey, 4.5, 0, Math.PI * 2); c.fill();
+      // where "on time" would have gone
+      const rp = 68 * Math.PI / 180, [gx, gy] = w2s(bp(0.94)[0] + Math.sin(rp) * 30, bp(0.94)[1] - Math.cos(rp) * 30);
+      c.strokeStyle = 'rgba(52,193,123,.7)'; c.lineWidth = 1.6; c.setLineDash([4, 5]); c.beginPath(); c.moveTo(rx, ry); c.lineTo(gx, gy); c.stroke(); c.setLineDash([]);
+      c.font = '700 10px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      const [lx2, ly2] = w2s(bp(0.94)[0] + Math.sin(rp) * 24, bp(0.94)[1] - Math.cos(rp) * 24), lab = 'on time', w = c.measureText(lab).width + 10;
+      c.fillStyle = '#34C17B'; c.beginPath(); c.roundRect(lx2 - w / 2, ly2 - 8, w, 16, 8); c.fill(); c.fillStyle = '#06140D'; c.fillText(lab, lx2, ly2 + 0.5);
+    }
+    const bat = t.shot ? [Math.sin(1.9), -Math.cos(1.9)] : [Math.sin(-0.2), -Math.cos(-0.2)], bl = Math.max(9, 0.9 * s);
+    c.beginPath(); c.moveTo(tx, ty); c.lineTo(tx + bat[0] * bl, ty + bat[1] * bl); c.strokeStyle = '#e8d9b0'; c.lineWidth = 3; c.lineCap = 'round'; c.stroke();
+  } else {
+    // close-up at the moment of contact: bat swung through, burst, ball leaving towards cover
+    const sw = 0.97, bl = 2.4 * s, bx3 = tx + Math.sin(sw) * bl, by3 = ty - Math.cos(sw) * bl;
+    { const [a1, b1] = w2s(-0.45, -2), [a2, b2] = w2s(0.1, 8.2); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 3; c.beginPath(); c.moveTo(a1, b1); c.lineTo(a2, b2); c.stroke(); }
+    c.beginPath(); c.arc(tx, ty, bl * 0.85, -Math.PI / 2 - 1.1, -Math.PI / 2 + sw, false); c.strokeStyle = 'rgba(232,217,176,.25)'; c.lineWidth = 16; c.stroke();   // swing arc
+    c.beginPath(); c.moveTo(tx, ty); c.lineTo(bx3, by3); c.strokeStyle = '#e8d9b0'; c.lineWidth = 9; c.lineCap = 'round'; c.stroke();
+    const ix = tx + Math.sin(sw) * bl * 0.72, iy = ty - Math.cos(sw) * bl * 0.72, R = 24;
+    const rg = c.createRadialGradient(ix, iy, 0, ix, iy, R * 1.7); rg.addColorStop(0, 'rgba(255,255,255,.95)'); rg.addColorStop(.3, 'rgba(52,193,123,.8)'); rg.addColorStop(1, 'rgba(52,193,123,0)');
+    c.fillStyle = rg; c.beginPath(); c.arc(ix, iy, R * 1.7, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 2.5; for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; c.beginPath(); c.moveTo(ix + Math.cos(a) * R * .8, iy + Math.sin(a) * R * .8); c.lineTo(ix + Math.cos(a) * R * 1.3, iy + Math.sin(a) * R * 1.3); c.stroke(); }
+    const ex = ix + Math.sin(sw) * 210, ey = iy - Math.cos(sw) * 210;
+    const lg = c.createLinearGradient(ix, iy, ex, ey); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(255,255,255,.95)');
+    c.strokeStyle = lg; c.lineWidth = 5; c.beginPath(); c.moveTo(ix, iy); c.lineTo(ex, ey); c.stroke();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(ex, ey, 6, 0, Math.PI * 2); c.fill();
+  }
+}
+
+const out = document.getElementById('out');
+const chipsR = '<span class="chip run">1</span><span class="chip four">4</span><span class="chip todo now"></span><span class="chip todo"></span><span class="chip todo"></span><span class="chip todo"></span>';
+const whyLate = '<span class="sc"><span class="hi">Time 58</span><span>Shot 74</span><span class="hi">Line 100</span></span><span><b style="color:var(--warn)">40 ms late, so it went behind square to point. Swing as the rings meet.</b></span>';
+const tt = '<div class="tt"><div class="v"><em>40 ms late</em> · 104 km/h</div><div class="bar"><i style="left:80%"></i></div><div class="lb"><span>Early</span><span>On time</span><span>Late</span></div></div>';
+out.innerHTML = `<div class="title">The hitting ring · <span>no timing meter</span></div>
+<div class="sub">The meter bar is gone. A ring sits where you meet the ball, and an outer ring closes in on it as the ball comes down. Swing (Leg side or Off side) when the two rings meet: the ring glows green and thickens for the perfect window. After the shot, the contact call tells you how early or late you were.</div>
+<div class="wrap">
+ <div class="col"><div class="cap"><b>1.</b> Ball on its way: outer ring closing in</div>${phone('r1', { score: '5/0', left: 4, chips: chipsR, del: '141 km/h', dsub: 'Good length', over: '<div class="pill" style="top:10px;right:10px">Ground shot</div>' })}</div>
+ <div class="col"><div class="cap"><b>2.</b> Rings meet: <b style="color:#34C17B">swing now</b></div>${phone('r2', { score: '5/0', left: 4, chips: chipsR, del: '141 km/h', dsub: 'Good length', over: '<div class="pill" style="top:10px;right:10px">Ground shot</div>' })}</div>
+ <div class="col"><div class="cap"><b>3.</b> Off side, 40 ms late: what happened</div>${phone('r3', { score: '6/0', left: 3, chips: chipsR.replace('chip todo now"></span>', 'chip run">1</span>'), del: 'Good length', dsub: '141 km/h · +40 ms', press: 'r', why: whyLate, over: '<div class="callout" style="top:4%"><b class="warnc">THICK EDGE</b>' + tt + '</div>' })}</div>
+</div>`;
+document.fonts.load('700 10px Inter').then(() => { topView('r1', { u: 0.45, ring: 'far' }); topView('r2', { u: 0.94, ring: 'on' }); topView('r3', { ring: 'after', shot: true, noShade: true }); document.body.dataset.ready = 1; });
+</script></body></html>
